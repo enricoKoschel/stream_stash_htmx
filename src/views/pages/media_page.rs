@@ -113,7 +113,11 @@ pub fn media_page(
                 div class="flex flex-col gap-2 max-w-4xl" {
                     h2 class="text-lg font-semibold text-base-content/90" { "Overview"; }
                     p class="text-base-content/80 text-sm sm:text-base lg:text-lg" {
-                        (overview);
+                        @if overview.trim().is_empty() {
+                            "<No overview found for this title>";
+                        } @else {
+                            (overview);
+                        }
                     }
                 }
             }
