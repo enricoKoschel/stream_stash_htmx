@@ -1,5 +1,5 @@
-use crate::data_source::MEDIA_TYPES;
 use crate::data_source::search::SearchQuery;
+use crate::data_source::{MEDIA_TYPES, MediaType};
 use crate::views::icons::{bars_3_solid, home_solid, magnifying_glass_solid, x_mark_solid};
 use maud::{Markup, html};
 
@@ -26,13 +26,18 @@ fn dropdown(button_class: &str, button_size: &str) -> Markup {
     }
 }
 
-pub fn main_navbar(search_query: Option<&SearchQuery>) -> Markup {
+pub fn main_navbar(
+    search_query: Option<&SearchQuery>,
+    selected_media_type: Option<MediaType>,
+) -> Markup {
     // Necessary to avoid double shadow when search result count bar is present
     let shadow_class = if search_query.is_none() {
         "shadow-md"
     } else {
         ""
     };
+
+    let selected_media_type = search_query.map(|s| s.t).or(selected_media_type);
 
     html! {
         // Mobile navbar
@@ -78,7 +83,7 @@ pub fn main_navbar(search_query: Option<&SearchQuery>) -> Markup {
                         value=[search_query.map(|s| &s.q)];
                     select class="select w-full cursor-pointer outline-0" name="t" {
                         @for media_type in MEDIA_TYPES {
-                            option selected[search_query.is_some_and(|s| s.t == media_type)] {
+                            option selected[selected_media_type == Some(media_type)] {
                                 (media_type);
                             }
                         }
@@ -128,7 +133,7 @@ pub fn main_navbar(search_query: Option<&SearchQuery>) -> Markup {
                         name="t"
                     {
                         @for media_type in MEDIA_TYPES {
-                            option selected[search_query.is_some_and(|s| s.t == media_type)] {
+                            option selected[selected_media_type == Some(media_type)] {
                                 (media_type);
                             }
                         }

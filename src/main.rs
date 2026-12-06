@@ -17,7 +17,7 @@ use tokio::{signal, task::AbortHandle};
 use tower_http::compression::CompressionLayer;
 use tower_http::trace::TraceLayer;
 use tower_sessions::cookie::SameSite;
-use tower_sessions::{ExpiredDeletion, Session, SessionManagerLayer};
+use tower_sessions::{ExpiredDeletion, Expiry, Session, SessionManagerLayer};
 use tower_sessions_sqlx_store::SqliteStore;
 use tracing_subscriber::filter::LevelFilter;
 
@@ -131,6 +131,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     let session_layer = SessionManagerLayer::new(session_store)
+        .with_expiry(Expiry::OnInactivity(time::Duration::days(30)))
         .with_secure(!cfg!(debug_assertions))
         .with_same_site(SameSite::Strict)
         .with_http_only(true);

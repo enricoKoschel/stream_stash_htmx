@@ -1,6 +1,6 @@
 use crate::data_source::{MEDIA_TYPES, MediaState, MediaType};
 use crate::views::components::card_collection;
-use crate::views::layouts::main_layout;
+use crate::views::layouts::main_layout_with_media_type;
 use maud::{Markup, html};
 use std::collections::HashMap;
 
@@ -103,6 +103,6 @@ pub fn main_page(
     if not_logged_in {
         content
     } else {
-        main_layout(content)
+        main_layout_with_media_type(content, Some(selected_media_type))
     }
 }
