@@ -2460,6 +2460,7 @@ dependencies = [
  "axum-htmx",
  "axum-server",
  "dotenvy",
+ "futures-util",
  "jsonwebtoken",
  "maud",
  "rand 0.10.3",

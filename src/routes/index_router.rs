@@ -1,5 +1,5 @@
 use crate::data_source::db::{
-    create_or_replace_user_session, create_user, delete_user, get_media_by_user_id_and_type,
+    Media, create_or_replace_user_session, create_user, delete_user, get_media_by_user_id_and_type,
     get_user_by_google_account_id, get_user_by_id,
 };
 use crate::data_source::search::{SearchQuery, build_search_url, fetch_search_results};
@@ -21,6 +21,7 @@ use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
 use axum::{Form, Json};
 use axum_htmx::HxRequest;
+use futures_util::{StreamExt, stream};
 use maud::Markup;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -32,6 +33,8 @@ pub struct IndexQuery {
     #[serde(alias = "T")]
     pub t: Option<MediaType>,
 }
+
+const MAX_CONCURRENT_TMDB_REQUESTS: usize = 10;
 
 async fn index(
     HxRequest(hx_request): HxRequest,
@@ -53,34 +56,7 @@ async fn index(
             }
         };
 
-    let mut cards: HashMap<MediaState, Vec<Markup>> = HashMap::new();
-    // TODO: Check for media type outside of loop
-    for m in &media {
-        let media_result = match m.r#type {
-            MediaType::Movies => state
-                .tmdb_service
-                .movie_details(m.id as i32)
-                .await
-                .map(TmdbMedia::Movie),
-            MediaType::TvShows => state
-                .tmdb_service
-                .tv_show_details(m.id as i32)
-                .await
-                .map(TmdbMedia::TvShow),
-        };
-
-        match media_result {
-            Ok(media) => cards
-                .entry(m.state)
-                .or_default()
-                .push(state.tmdb_service.map_media_to_card(&media, None)),
-            Err(e) => {
-                tracing::warn!("Failed to fetch details for media id {}: {}", m.id, e);
-                // Continue loading other media even if one fails
-                continue;
-            }
-        }
-    }
+    let cards = load_media_cards(&state.tmdb_service, media).await;
 
     let media_states = match selected_media_type {
         MediaType::Movies => MEDIA_STATES_MOVIE.to_vec(),
@@ -93,6 +69,44 @@ async fn index(
         &state.google_client_id,
         main_page(&cards, selected_media_type, &media_states, false),
     )
+}
+
+async fn load_media_cards(
+    tmdb_service: &TmdbService,
+    media: Vec<Media>,
+) -> HashMap<MediaState, Vec<Markup>> {
+    let mut results: Vec<_> = stream::iter(media.into_iter().enumerate())
+        .map(|(index, item)| async move {
+            let result = match item.r#type {
+                MediaType::Movies => tmdb_service
+                    .movie_details(item.id as i32)
+                    .await
+                    .map(TmdbMedia::Movie),
+                MediaType::TvShows => tmdb_service
+                    .tv_show_details(item.id as i32)
+                    .await
+                    .map(TmdbMedia::TvShow),
+            };
+            (index, item, result)
+        })
+        .buffer_unordered(MAX_CONCURRENT_TMDB_REQUESTS)
+        .collect()
+        .await;
+
+    results.sort_unstable_by_key(|(index, _, _)| *index);
+
+    let mut cards: HashMap<MediaState, Vec<Markup>> = HashMap::new();
+    for (_, item, result) in results {
+        match result {
+            Ok(media) => cards
+                .entry(item.state)
+                .or_default()
+                .push(tmdb_service.map_media_to_card(&media, None)),
+            Err(e) => tracing::warn!("Failed to fetch details for media id {}: {}", item.id, e),
+        }
+    }
+
+    cards
 }
 
 async fn about(
