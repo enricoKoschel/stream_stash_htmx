@@ -31,6 +31,9 @@ pub fn media_history_entry(
                     hx-patch=(&entry_url)
                     hx-trigger="change"
                     autocomplete="off"
+                    onkeydown="if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA') {
+                                  event.preventDefault();
+                              }"
                 {
                     div class="flex items-center" {
                         // Title
@@ -39,7 +42,6 @@ pub fn media_history_entry(
                             type="text"
                             name="title"
                             value=[entry.title.as_ref()]
-                            onkeydown="if (event.key === 'Enter') { event.preventDefault(); }"
                             placeholder="Entry title" {}
 
                         // Star rating
