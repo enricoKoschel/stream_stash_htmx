@@ -112,6 +112,7 @@ pub fn base_layout(title: Option<&str>, google_client_id: &str, children: Markup
             head {
                 script src="/static/htmx.min.js" {}
                 link rel="stylesheet" href="/static/styles.css";
+                link rel="manifest" href="/static/manifest.webmanifest";
 
                 meta
                     name="viewport"
