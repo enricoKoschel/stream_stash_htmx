@@ -126,6 +126,10 @@ pub fn base_layout(title: Option<&str>, google_client_id: &str, children: Markup
                     sizes="128x128"
                     href="/static/icons/favicon-128x128.png";
                 link
+                    rel="apple-touch-icon"
+                    sizes="180x180"
+                    href="/static/icons/apple-touch-icon.png";
+                link
                     rel="icon"
                     type="image/png"
                     sizes="96x96"
