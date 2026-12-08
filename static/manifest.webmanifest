@@ -1,0 +1,16 @@
+{
+  "name": "Stream Stash",
+  "short_name": "Stream Stash",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#15b788",
+  "icons": [
+    {
+      "src": "/static/logos/StreamStashNoText.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
