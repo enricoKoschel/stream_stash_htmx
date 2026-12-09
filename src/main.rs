@@ -1,5 +1,6 @@
 use crate::data_source::google_auth::GoogleAuthService;
 use crate::data_source::tmdb::TmdbService;
+use crate::data_source::tmdb_cache::TmdbCache;
 use crate::routes::{index_router, media_router};
 use crate::static_files::static_router;
 use axum::Router;
@@ -10,7 +11,7 @@ use axum_cookie::CookieLayer;
 use axum_htmx::AutoVaryLayer;
 use serde::{Deserialize, Serialize};
 use sqlx::SqlitePool;
-use sqlx::sqlite::SqliteConnectOptions;
+use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode};
 use std::net::Ipv4Addr;
 use std::str::FromStr;
 use tokio::{signal, task::AbortHandle};
@@ -93,6 +94,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::env::var("DATABASE_URL").expect("Please provide a DATABASE_URL environment variable");
     let google_client_id = std::env::var("GOOGLE_CLIENT_ID")
         .expect("Please provide a GOOGLE_CLIENT_ID environment variable");
+    let cache_url = std::env::var("TMDB_CACHE_DATABASE_URL").ok();
 
     let (log_level, should_warn) = {
         match std::env::var("LOG_LEVEL") {
@@ -115,12 +117,31 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         tracing::info!("Current LOG_LEVEL: {}", log_level);
     }
 
-    let connect_options =
-        SqliteConnectOptions::from_str(&sqlite_connection_string)?.create_if_missing(true);
+    let connect_options = SqliteConnectOptions::from_str(&sqlite_connection_string)?
+        .create_if_missing(true)
+        .journal_mode(SqliteJournalMode::Wal);
     let db_pool = SqlitePool::connect_with(connect_options).await?;
 
     sqlx::migrate!("./migrations").run(&db_pool).await?;
     tracing::info!("Database migrations applied");
+
+    let tmdb_cache = if let Some(cache_url) = cache_url {
+        match TmdbCache::connect(&cache_url).await {
+            Ok(cache) => Some(cache),
+            Err(e) => {
+                tracing::warn!("Failed to initialize TMDB cache, cache is disabled: {}", e);
+                None
+            }
+        }
+    } else {
+        tracing::info!("No TMDB_CACHE_DATABASE_URL environment variable set, cache is disabled");
+        None
+    };
+
+    let cache_cleanup_task = tmdb_cache.as_ref().map(|cache| {
+        let cache = cache.clone();
+        tokio::spawn(async move { cache.cleanup_daily().await })
+    });
 
     let session_store = SqliteStore::new(db_pool.clone());
 
@@ -137,7 +158,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with_http_only(true);
 
     let app_state = AppState {
-        tmdb_service: TmdbService::new(&tmdb_read_access_token)?,
+        tmdb_service: TmdbService::new(&tmdb_read_access_token, tmdb_cache)?,
         db_pool,
         google_auth_service: GoogleAuthService::new(google_client_id.clone()),
         google_client_id,
@@ -159,7 +180,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let listener = tokio::net::TcpListener::bind((Ipv4Addr::UNSPECIFIED, 8000)).await?;
 
         axum::serve(listener, app)
-            .with_graceful_shutdown(shutdown_signal(deletion_task.abort_handle()))
+            .with_graceful_shutdown(shutdown_signal(
+                deletion_task.abort_handle(),
+                cache_cleanup_task.as_ref().map(|task| task.abort_handle()),
+            ))
             .await?;
     }
 
@@ -177,8 +201,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let handle = axum_server::Handle::<std::net::SocketAddr>::new();
         let shutdown_handle = handle.clone();
         let abort_handle = deletion_task.abort_handle();
+        let cache_abort_handle = cache_cleanup_task.as_ref().map(|task| task.abort_handle());
         tokio::spawn(async move {
-            shutdown_signal(abort_handle).await;
+            shutdown_signal(abort_handle, cache_abort_handle).await;
             shutdown_handle.graceful_shutdown(None);
         });
 
@@ -194,10 +219,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Err(error) => return Err(error.into()),
     }
 
+    if let Some(task) = cache_cleanup_task {
+        task.abort();
+        match task.await {
+            Ok(()) => {}
+            Err(error) if error.is_cancelled() => {}
+            Err(error) => return Err(error.into()),
+        }
+    }
+
     Ok(())
 }
 
-async fn shutdown_signal(deletion_task_abort_handle: AbortHandle) {
+async fn shutdown_signal(
+    deletion_task_abort_handle: AbortHandle,
+    cache_cleanup_abort_handle: Option<AbortHandle>,
+) {
     let ctrl_c = async {
         signal::ctrl_c()
             .await
@@ -216,7 +253,11 @@ async fn shutdown_signal(deletion_task_abort_handle: AbortHandle) {
     let terminate = std::future::pending::<()>();
 
     tokio::select! {
-        _ = ctrl_c => { deletion_task_abort_handle.abort() },
-        _ = terminate => { deletion_task_abort_handle.abort() },
+        _ = ctrl_c => {},
+        _ = terminate => {},
+    }
+    deletion_task_abort_handle.abort();
+    if let Some(handle) = cache_cleanup_abort_handle {
+        handle.abort();
     }
 }

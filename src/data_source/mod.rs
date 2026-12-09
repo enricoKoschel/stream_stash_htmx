@@ -5,6 +5,7 @@ pub mod db;
 pub mod google_auth;
 pub mod search;
 pub mod tmdb;
+pub mod tmdb_cache;
 
 pub const MEDIA_TYPES: [MediaType; 2] = [MediaType::Movies, MediaType::TvShows];
 
@@ -92,7 +93,7 @@ impl TmdbMedia {
 }
 
 // TODO: Should be truly case insensitive
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize, sqlx::Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, sqlx::Type)]
 pub enum MediaType {
     #[serde(alias = "movies", alias = "MOVIES")]
     Movies,
@@ -109,6 +110,15 @@ pub enum MediaType {
         alias = "Tvshows"
     )]
     TvShows,
+}
+
+impl MediaType {
+    fn tmdb_path(self) -> &'static str {
+        match self {
+            Self::Movies => "movie",
+            Self::TvShows => "tv",
+        }
+    }
 }
 
 impl Display for MediaType {

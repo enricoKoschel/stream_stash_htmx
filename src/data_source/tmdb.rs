@@ -1,20 +1,23 @@
+use crate::{
+    data_source::{
+        MEDIA_STATES_MOVIE, MEDIA_STATES_TV_SHOW, Media, MediaType, TmdbMedia,
+        db::MediaHistoryEntry, tmdb_cache::TmdbCache,
+    },
+    views::{components::media_card, pages::media_page},
+};
 use maud::Markup;
 use reqwest::{
     Client,
     header::{self, HeaderMap, HeaderValue},
 };
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use std::{sync::Arc, time::Duration};
+use tokio::sync::Semaphore;
 use url::{ParseError, Url};
 
-use crate::{
-    data_source::{
-        MEDIA_STATES_MOVIE, MEDIA_STATES_TV_SHOW, Media, MediaType, TmdbMedia,
-        db::MediaHistoryEntry,
-    },
-    views::{components::media_card, pages::media_page},
-};
-
 pub const ITEMS_PER_PAGE: i32 = 20;
+const MAX_CONCURRENT_DETAIL_REQUESTS: usize = 10;
 
 #[derive(Clone)]
 pub struct TmdbService {
@@ -22,10 +25,12 @@ pub struct TmdbService {
     api_base_url: Url,
     poster_base_url: Url,
     backdrop_base_url: Url,
+    cache: Option<TmdbCache>,
+    detail_requests: Arc<Semaphore>,
 }
 
 // TODO: Other fields?
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Movie {
     pub backdrop_path: Option<String>,
     pub id: i32,
@@ -36,7 +41,7 @@ pub struct Movie {
 }
 
 // TODO: Other fields?
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct TvShow {
     pub backdrop_path: Option<String>,
     pub first_air_date: Option<String>,
@@ -61,7 +66,10 @@ pub enum ImageType {
 }
 
 impl TmdbService {
-    pub fn new(tmdb_read_access_token: &str) -> Result<Self, anyhow::Error> {
+    pub fn new(
+        tmdb_read_access_token: &str,
+        cache: Option<TmdbCache>,
+    ) -> Result<Self, anyhow::Error> {
         let mut auth_header = HeaderValue::from_str(&format!("Bearer {}", tmdb_read_access_token))
             .map_err(|e| anyhow::anyhow!("Invalid TMDB access token: {}", e))?;
         auth_header.set_sensitive(true);
@@ -79,6 +87,8 @@ impl TmdbService {
             api_base_url: Url::parse("https://api.themoviedb.org/")?,
             poster_base_url: Url::parse("https://image.tmdb.org/t/p/w600_and_h900_bestv2/")?,
             backdrop_base_url: Url::parse("https://image.tmdb.org/t/p/w1920_and_h1080_bestv2/")?,
+            cache,
+            detail_requests: Arc::new(Semaphore::new(MAX_CONCURRENT_DETAIL_REQUESTS)),
         })
     }
 
@@ -204,33 +214,49 @@ impl TmdbService {
     }
 
     pub async fn movie_details(&self, movie_id: i32) -> Result<Movie, anyhow::Error> {
-        let url = self.api_base_url.join(&format!("/3/movie/{movie_id}"))?;
-
-        let movie = self
-            .http_client
-            .get(url)
-            .send()
-            .await?
-            .error_for_status()?
-            .json::<Movie>()
-            .await?;
-
-        Ok(movie)
+        self.details(MediaType::Movies, movie_id).await
     }
 
     pub async fn tv_show_details(&self, tv_show_id: i32) -> Result<TvShow, anyhow::Error> {
-        let url = self.api_base_url.join(&format!("/3/tv/{tv_show_id}"))?;
+        self.details(MediaType::TvShows, tv_show_id).await
+    }
 
-        let tv_show = self
+    async fn details<T>(&self, media_type: MediaType, id: i32) -> Result<T, anyhow::Error>
+    where
+        T: DeserializeOwned + Serialize + Send + Sync + 'static,
+    {
+        match &self.cache {
+            Some(cache) => {
+                let service = self.clone();
+                cache
+                    .get_or_fetch(media_type, id, move || async move {
+                        service.fetch_details(media_type, id).await
+                    })
+                    .await
+            }
+            None => self.fetch_details(media_type, id).await,
+        }
+    }
+
+    async fn fetch_details<T>(&self, media_type: MediaType, id: i32) -> Result<T, anyhow::Error>
+    where
+        T: DeserializeOwned,
+    {
+        let _permit = self.detail_requests.acquire().await?;
+
+        let url = self
+            .api_base_url
+            .join(&format!("/3/{}/{id}", media_type.tmdb_path()))?;
+
+        Ok(self
             .http_client
             .get(url)
+            .timeout(Duration::from_secs(30))
             .send()
             .await?
             .error_for_status()?
-            .json::<TvShow>()
-            .await?;
-
-        Ok(tv_show)
+            .json::<T>()
+            .await?)
     }
 
     fn get_string_or_default<'a>(value: Option<&'a str>, default: &'a str) -> &'a str {
