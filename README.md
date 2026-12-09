@@ -38,6 +38,7 @@ GOOGLE_CLIENT_ID="..." # Your Google OAuth Client ID (ends with .apps.googleuser
 TLS_CERT_PATH="..." # Only needed when running in release mode
 TLS_KEY_PATH="..." # Only needed when running in release mode
 DATABASE_URL="sqlite:stream-stash.db" # URL to the Stream Stash DB
+TMDB_CACHE_DATABASE_URL="sqlite:tmdb_cache.db" # URL to the TMDB cache DB (Optional, cache disabled if not set)
 LOG_LEVEL="INFO"
 ```
 
