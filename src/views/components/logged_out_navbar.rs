@@ -13,7 +13,9 @@ pub fn logged_out_navbar() -> Markup {
                 }
             }
             img class="w-6" src="/static/logos/StreamStashNoText.svg";
-            div class="flex-1" {}
+            div class="flex-1 flex justify-end items-center" {
+                span class="htmx-indicator loading loading-spinner loading-md" {}
+            }
         }
 
         // Desktop navbar
@@ -24,7 +26,9 @@ pub fn logged_out_navbar() -> Markup {
                 }
             }
             img class="w-96" src="/static/logos/StreamStashWithTextWhite.svg";
-            div class="flex-1" {}
+            div class="flex-1 flex justify-end items-center" {
+                span class="htmx-indicator loading loading-spinner loading-lg" {}
+            }
         }
     }
 }

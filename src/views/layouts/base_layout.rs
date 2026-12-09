@@ -113,7 +113,6 @@ pub fn base_layout(title: Option<&str>, google_client_id: &str, children: Markup
                 script src="/static/htmx.min.js" {}
                 link rel="stylesheet" href="/static/styles.css";
                 link rel="manifest" href="/static/manifest.webmanifest";
-
                 meta
                     name="viewport"
                     content="width=device-width,
@@ -179,7 +178,7 @@ pub fn base_layout(title: Option<&str>, google_client_id: &str, children: Markup
                 script { (PreEscaped(GOOGLE_SIGN_IN_JS)) }
                 script src="https://accounts.google.com/gsi/client" {}
             }
-            body hx-boost="true" hx-target="#main-content" {
+            body hx-boost="true" hx-target="#main-content" hx-indicator="body" {
                 noscript class="text-6xl flex justify-center items-center
                                 w-screen h-screen text-center"
                 {

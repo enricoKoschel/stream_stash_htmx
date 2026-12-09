@@ -53,7 +53,6 @@ pub fn media_card(
                 hx-trigger="revealed"
                 hx-target="this"
                 hx-swap="afterend"
-                hx-indicator="#search-loading-indicator"
             {
                 (children);
             }

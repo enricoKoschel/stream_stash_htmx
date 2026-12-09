@@ -52,7 +52,8 @@ pub fn main_navbar(
             div class="flex-1 flex justify-center" {
                 img class="w-6" src="/static/logos/StreamStashNoText.svg";
             }
-            div class="flex-1 flex justify-end gap-1" {
+            div class="flex-1 flex justify-end items-center gap-1" {
+                span class="htmx-indicator loading loading-spinner loading-md" {}
                 button
                     class="btn btn-square btn-ghost btn-sm"
                     onclick="document.getElementById('mobile-search-modal').showModal()"
@@ -145,7 +146,8 @@ pub fn main_navbar(
                     type="submit"
                     value="Search";
             }
-            div class="flex-1 flex justify-end" {
+            div class="flex-1 flex justify-end items-center gap-2" {
+                span class="htmx-indicator loading loading-spinner loading-lg" {}
                 (dropdown("btn-md", "size-8"));
             }
         }
