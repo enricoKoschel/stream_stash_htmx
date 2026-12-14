@@ -199,7 +199,7 @@ ORDER BY (
     WHERE user_id = media.user_id AND media_id = media.id AND media_type = media.type
     ORDER BY start_date DESC
     LIMIT 1
-) DESC"#,
+) DESC, ID DESC"#,
         user_id,
         media_type,
     )
@@ -333,7 +333,7 @@ pub async fn get_media_history_entries_by_user_and_media(
 SELECT id, rating, title, comment, start_date, end_date
 FROM media_history_entries
 WHERE user_id = ? AND media_id = ? AND media_type = ?
-ORDER BY start_date DESC"#,
+ORDER BY start_date DESC, ID DESC"#,
         user_id,
         media_id,
         media_type,
