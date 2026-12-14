@@ -21,12 +21,12 @@ Click [here](https://developer.themoviedb.org/docs/getting-started) for instruct
 ### Setup Google OAuth
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project or select an existing one
-3. Navigate to "APIs & Services" > "Credentials"
-4. Create OAuth 2.0 credentials (Web application type)
-5. Add `http://localhost` and `http://localhost:8000` to authorized JavaScript origins
-6. Add `http://localhost/login` and `http://localhost:8000/login` to authorized redirect URIs
-7. Copy the Client ID for your `.env` file
+1. Create a new project or select an existing one
+1. Navigate to "APIs & Services" > "Credentials"
+1. Create OAuth 2.0 credentials (Web application type)
+1. Add `http://localhost` and `http://localhost:8000` to authorized JavaScript origins
+1. Add `http://localhost/login` and `http://localhost:8000/login` to authorized redirect URIs
+1. Copy the Client ID for your `.env` file
 
 ### Setup environment variables
 
