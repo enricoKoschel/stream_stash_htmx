@@ -1,6 +1,6 @@
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn skeleton_card() -> Markup {
+pub fn skeleton_card() -> Html {
     html! {
         div {
             div class="not-pointer-fine:hidden" {

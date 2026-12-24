@@ -1,7 +1,7 @@
 use crate::views::icons::trash_solid;
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn watch_state_dropdown(state: &str, states: &[&str], media_url: &str) -> Markup {
+pub fn watch_state_dropdown(state: &str, states: &[&str], media_url: &str) -> Html {
     html! {
         form
             id="watch-state-dropdown"

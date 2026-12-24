@@ -1,7 +1,7 @@
 use crate::views::icons::plus_solid;
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn add_media_to_list_button(media_url: &str) -> Markup {
+pub fn add_media_to_list_button(media_url: &str) -> Html {
     html! {
         button
             class="btn btn-primary w-full"

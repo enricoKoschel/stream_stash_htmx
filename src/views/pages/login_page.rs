@@ -4,9 +4,9 @@ use crate::data_source::{MEDIA_STATES_MOVIE, MediaState, MediaType};
 use crate::views::components::{google_login_button, skeleton_card};
 use crate::views::layouts::main_layout;
 use crate::views::pages::main_page;
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn login_page() -> Markup {
+pub fn login_page() -> Html {
     let cards = HashMap::from([
         (MediaState::Planned, vec![skeleton_card(); 5]),
         (MediaState::Finished, vec![skeleton_card(); 8]),

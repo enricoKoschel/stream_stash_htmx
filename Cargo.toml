@@ -6,7 +6,7 @@ edition = "2024"
 [dependencies]
 axum = { version = "0.8.8", features = ["form"] }
 tokio = { version = "1.49.0", features = ["rt-multi-thread", "signal"] }
-tower-http = { version = "0.6.8", features = ["compression-br", "compression-gzip", "compression-zstd", "fs", "trace"] }
+tower-http = { version = "0.7.1", features = ["compression-br", "compression-gzip", "compression-zstd", "fs", "trace"] }
 tracing-subscriber = "0.3.22"
 axum-htmx = { version = "0.8.1", features = ["auto-vary"] }
 reqwest = { version = "0.13.1", features = ["json", "query"] }
@@ -16,8 +16,8 @@ serde_json = "1.0"
 anyhow = "1.0.100"
 dotenvy = "0.15.7"
 url = "2.5.8"
-maud = { version = "0.27.0", features = ["axum"] }
-sqlx = { version = "0.8.6", features = [
+maud = { version = "0.28.0", features = ["axum", "json"] }
+sqlx = { version = "0.9.1", features = [
     "runtime-tokio",
     "sqlite",
     "derive",
@@ -25,14 +25,13 @@ sqlx = { version = "0.8.6", features = [
     "migrate",
     "time",
 ] }
-axum-cookie = "0.2.4"
+axum-cookie = "0.3.0"
 thiserror = "2.0.18"
-jsonwebtoken = { version = "10.2.0", features = ["aws_lc_rs"] }
+jsonwebtoken = { version = "12.0.0", features = ["aws_lc_rs"] }
 tracing = "0.1.44"
-tower-sessions = "0.14.0"
-tower-sessions-sqlx-store = { version = "0.15.0", features = ["sqlite"] }
+tower-sessions = "0.15.0"
+tower-sessions-sqlx-store = { version = "0.16.0", features = ["sqlite"] }
 time = { version = "0.3.45", features = ["formatting", "macros", "parsing"] }
-axum-server = { version = "0.8.0", features = ["tls-rustls"] }
 rand = "0.10.3"
 rust-embed = { version = "8.13.0", features = ["mime-guess"] }
 

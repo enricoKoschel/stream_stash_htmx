@@ -5,7 +5,7 @@ use crate::{
     },
     views::{components::media_card, pages::media_page},
 };
-use maud::Markup;
+use maud::Html;
 use reqwest::{
     Client,
     header::{self, HeaderMap, HeaderValue},
@@ -274,7 +274,7 @@ impl TmdbService {
             .map(String::from)
     }
 
-    pub fn map_media_to_card(&self, media: &TmdbMedia, load_more_url: Option<&str>) -> Markup {
+    pub fn map_media_to_card(&self, media: &TmdbMedia, load_more_url: Option<&str>) -> Html {
         let title = &media.sanitized_title();
         let year = media
             .release_date()
@@ -293,7 +293,7 @@ impl TmdbService {
         )
     }
 
-    pub fn map_media_to_page(&self, media: &Media, history: &[MediaHistoryEntry]) -> Markup {
+    pub fn map_media_to_page(&self, media: &Media, history: &[MediaHistoryEntry]) -> Html {
         let title = &media.tmdb_media.sanitized_title();
         let overview = Self::get_string_or_default(media.tmdb_media.overview(), "");
         let release_date =

@@ -1,7 +1,7 @@
 use crate::views::layouts::logged_out_layout;
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn privacy_page() -> Markup {
+pub fn privacy_page() -> Html {
     logged_out_layout(html! {
         div class="max-w-4xl flex flex-col mx-auto gap-8" {
             h1 class="text-4xl font-bold" { "Privacy Policy"; }

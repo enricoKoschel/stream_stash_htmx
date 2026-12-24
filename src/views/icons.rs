@@ -1,6 +1,6 @@
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn bars_3_solid(class: &str) -> Markup {
+pub fn bars_3_solid(class: &str) -> Html {
     html! {
         svg
             xmlns="http://www.w3.org/2000/svg"
@@ -16,7 +16,7 @@ pub fn bars_3_solid(class: &str) -> Markup {
     }
 }
 
-pub fn calendar_solid(class: &str) -> Markup {
+pub fn calendar_solid(class: &str) -> Html {
     html! {
         svg
             xmlns="http://www.w3.org/2000/svg"
@@ -32,7 +32,7 @@ pub fn calendar_solid(class: &str) -> Markup {
     }
 }
 
-pub fn home_solid(class: &str) -> Markup {
+pub fn home_solid(class: &str) -> Html {
     html! {
         svg
             xmlns="http://www.w3.org/2000/svg"
@@ -48,7 +48,7 @@ pub fn home_solid(class: &str) -> Markup {
     }
 }
 
-pub fn magnifying_glass_solid(class: &str) -> Markup {
+pub fn magnifying_glass_solid(class: &str) -> Html {
     html! {
         svg
             xmlns="http://www.w3.org/2000/svg"
@@ -64,7 +64,7 @@ pub fn magnifying_glass_solid(class: &str) -> Markup {
     }
 }
 
-pub fn no_symbol_solid(class: &str) -> Markup {
+pub fn no_symbol_solid(class: &str) -> Html {
     html! {
         svg
             xmlns="http://www.w3.org/2000/svg"
@@ -80,7 +80,7 @@ pub fn no_symbol_solid(class: &str) -> Markup {
     }
 }
 
-pub fn plus_solid(class: &str) -> Markup {
+pub fn plus_solid(class: &str) -> Html {
     html! {
         svg
             xmlns="http://www.w3.org/2000/svg"
@@ -96,7 +96,7 @@ pub fn plus_solid(class: &str) -> Markup {
     }
 }
 
-pub fn trash_solid(class: &str) -> Markup {
+pub fn trash_solid(class: &str) -> Html {
     html! {
         svg
             xmlns="http://www.w3.org/2000/svg"
@@ -112,7 +112,7 @@ pub fn trash_solid(class: &str) -> Markup {
     }
 }
 
-pub fn x_mark_solid(class: &str) -> Markup {
+pub fn x_mark_solid(class: &str) -> Html {
     html! {
         svg
             xmlns="http://www.w3.org/2000/svg"
@@ -128,7 +128,7 @@ pub fn x_mark_solid(class: &str) -> Markup {
     }
 }
 
-pub fn github_logo_solid(class: &str) -> Markup {
+pub fn github_logo_solid(class: &str) -> Html {
     html! {
         svg
             xmlns="http://www.w3.org/2000/svg"

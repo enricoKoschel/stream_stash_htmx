@@ -6,14 +6,14 @@ use crate::views::components::{
 use crate::views::icons::plus_solid;
 use crate::views::layouts::main_layout;
 use crate::views::{components::image_with_fallback, icons::calendar_solid};
-use maud::{Markup, html};
+use maud::{Html, html};
 
 fn history_section(
     history: &[MediaHistoryEntry],
     media_url: &str,
     media_type: MediaType,
     hidden: bool,
-) -> Markup {
+) -> Html {
     let history_url = format!("{}/history", media_url);
 
     // 4 different heights:
@@ -80,7 +80,7 @@ pub fn media_page(
     media_url: &str,
     history: &[MediaHistoryEntry],
     media_type: MediaType,
-) -> Markup {
+) -> Html {
     main_layout(html! {
         // top-* for navbar
         (image_with_fallback("fixed inset-0 top-10 sm:top-16 w-full h-full -z-1 opacity-20 object-cover", "aspect-16/9", backdrop_url));

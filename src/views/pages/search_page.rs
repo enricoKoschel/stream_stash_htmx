@@ -2,14 +2,14 @@ use crate::{
     data_source::search::SearchQuery,
     views::{components::card_collection, layouts::search_layout},
 };
-use maud::{Markup, html};
+use maud::{Html, html};
 
 pub fn search_page(
     search_query: &SearchQuery,
     shown_results: i32,
     total_results: i32,
-    cards: &[Markup],
-) -> Markup {
+    cards: &[Html],
+) -> Html {
     search_layout(
         search_query,
         shown_results,

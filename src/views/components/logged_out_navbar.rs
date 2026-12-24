@@ -1,7 +1,7 @@
 use crate::views::icons::home_solid;
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn logged_out_navbar() -> Markup {
+pub fn logged_out_navbar() -> Html {
     html! {
         // Mobile navbar
         div class="sm:hidden fixed top-0 w-full z-1 bg-base-200 shadow-md

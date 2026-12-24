@@ -1,7 +1,7 @@
 use crate::views::components::{error_modal, revoke_failed_modal};
-use maud::{DOCTYPE, Markup, PreEscaped, html};
+use maud::{DOCTYPE, Html, html};
 
-pub fn page_title(title: Option<&str>) -> Markup {
+pub fn page_title(title: Option<&str>) -> Html {
     html! {
         @if let Some(title) = title {
             title { (title) " - Stream Stash"; }
@@ -11,7 +11,7 @@ pub fn page_title(title: Option<&str>) -> Markup {
     }
 }
 
-pub fn base_layout(title: Option<&str>, google_client_id: &str, children: Markup) -> Markup {
+pub fn base_layout(title: Option<&str>, google_client_id: &str, children: Html) -> Html {
     html! {
         (DOCTYPE);
         html {
@@ -64,7 +64,7 @@ pub fn base_layout(title: Option<&str>, google_client_id: &str, children: Markup
 
                 // Close dropdowns when clicking/tapping outside of them
                 script {
-                    (PreEscaped(r#"
+                    (Html::from_already_escaped(r#"
                         document.addEventListener("click", (event) => {
                             if (event.target instanceof Element
                                 && event.target.closest("details.dropdown"))
@@ -77,7 +77,7 @@ pub fn base_layout(title: Option<&str>, google_client_id: &str, children: Markup
                                     dropdown.removeAttribute("open");
                                 });
                         });
-                    "#));
+                    "#.to_string()));
                 }
 
                 // Has to be at the bottom and without async or defer

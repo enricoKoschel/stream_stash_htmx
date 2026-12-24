@@ -1,10 +1,10 @@
 use crate::data_source::{MEDIA_TYPES, MediaState, MediaType};
 use crate::views::components::card_collection;
 use crate::views::layouts::main_layout_with_media_type;
-use maud::{Markup, html};
+use maud::{Html, html};
 use std::collections::HashMap;
 
-fn media_type_tab_header(selected_media_type: MediaType) -> Markup {
+fn media_type_tab_header(selected_media_type: MediaType) -> Html {
     html! {
         div class="tabs tabs-box sm:tabs-lg mb-4" {
             @for media_type in MEDIA_TYPES {
@@ -26,7 +26,7 @@ fn collapse_checkbox(
     selected_media_type: MediaType,
     media_state: MediaState,
     not_logged_in: bool,
-) -> Markup {
+) -> Html {
     if not_logged_in {
         html! {
             input
@@ -48,14 +48,14 @@ fn collapse_checkbox(
                     this.checked)
             } catch(e) {}";
             script {
-                (maud::PreEscaped(
+                (Html::from_already_escaped(
                         "(() => {
                         const i = document.currentScript.previousElementSibling;
                         try{
                             const v = localStorage.getItem(i.dataset.storageKey);
                             if (v !== null) i.checked = v === 'true';
                         } catch(e) {}
-                    })()"
+                    })()".to_string()
                 ))
             }
         }
@@ -63,11 +63,11 @@ fn collapse_checkbox(
 }
 
 pub fn main_page(
-    cards: &HashMap<MediaState, Vec<Markup>>,
+    cards: &HashMap<MediaState, Vec<Html>>,
     selected_media_type: MediaType,
     media_states: &[MediaState],
     not_logged_in: bool,
-) -> Markup {
+) -> Html {
     let content = html! {
         (media_type_tab_header(selected_media_type));
 

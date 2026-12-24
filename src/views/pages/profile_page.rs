@@ -1,12 +1,12 @@
 use crate::views::{components::image_with_fallback, layouts::main_layout};
-use maud::{Markup, html};
+use maud::{Html, html};
 
 pub fn profile_page(
     email: Option<&str>,
     username: Option<&str>,
     picture_url: Option<&str>,
     created_at: &str,
-) -> Markup {
+) -> Html {
     let email = email.unwrap_or("N/A");
     let username = username.unwrap_or("N/A");
 

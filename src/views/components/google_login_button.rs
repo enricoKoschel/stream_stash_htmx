@@ -1,7 +1,7 @@
-use maud::{Markup, html};
+use maud::{Html, html};
 
 // TODO: Fix the button not loading after a boosted navigation to /login
-pub fn google_login_button() -> Markup {
+pub fn google_login_button() -> Html {
     // overflow-hidden, rounded-sm, h-[38px] and -m-[3px] are needed to hide
     // an ugly white border around the button
     html! {

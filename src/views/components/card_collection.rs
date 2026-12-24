@@ -1,6 +1,6 @@
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn card_collection(cards: &[Markup], after_search: bool, only_cards: bool) -> Markup {
+pub fn card_collection(cards: &[Html], after_search: bool, only_cards: bool) -> Html {
     let rendered_cards = if !cards.is_empty() {
         Some(html! {
             @for card in cards {

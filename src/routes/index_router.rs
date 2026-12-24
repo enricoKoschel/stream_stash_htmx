@@ -22,7 +22,7 @@ use axum::routing::{get, post};
 use axum::{Form, Json};
 use axum_htmx::HxRequest;
 use futures_util::{StreamExt, stream};
-use maud::Markup;
+use maud::Html;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use time::format_description::well_known::Rfc2822;
@@ -74,7 +74,7 @@ async fn index(
 async fn load_media_cards(
     tmdb_service: &TmdbService,
     media: Vec<Media>,
-) -> HashMap<MediaState, Vec<Markup>> {
+) -> HashMap<MediaState, Vec<Html>> {
     let mut results: Vec<_> = stream::iter(media.into_iter().enumerate())
         .map(|(index, item)| async move {
             let result = match item.r#type {
@@ -95,7 +95,7 @@ async fn load_media_cards(
 
     results.sort_unstable_by_key(|(index, _, _)| *index);
 
-    let mut cards: HashMap<MediaState, Vec<Markup>> = HashMap::new();
+    let mut cards: HashMap<MediaState, Vec<Html>> = HashMap::new();
     for (_, item, result) in results {
         match result {
             Ok(media) => cards

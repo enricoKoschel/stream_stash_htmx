@@ -1,7 +1,7 @@
 use crate::views::icons::github_logo_solid;
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn main_footer() -> Markup {
+pub fn main_footer() -> Html {
     html! {
         footer class="flex justify-center sm:justify-end gap-4 fixed bottom-0 w-full bg-base-200
                       shadow-md p-2 sm:p-4 text-sm sm:text-base"

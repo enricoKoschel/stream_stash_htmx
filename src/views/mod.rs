@@ -1,7 +1,7 @@
 use crate::views::layouts::base_layout;
 use crate::views::layouts::base_layout::page_title;
 use axum::response::{IntoResponse, Redirect, Response};
-use maud::{Markup, html};
+use maud::{Html, html};
 
 pub mod components;
 pub mod icons;
@@ -12,7 +12,7 @@ pub fn maybe_document(
     hx_request: bool,
     title: Option<&str>,
     google_client_id: &str,
-    children: Markup,
+    children: Html,
 ) -> Response {
     if hx_request {
         html! {
@@ -25,7 +25,7 @@ pub fn maybe_document(
     .into_response()
 }
 
-pub fn maybe_redirect(hx_request: bool, redirect_to: &str, children: Markup) -> Response {
+pub fn maybe_redirect(hx_request: bool, redirect_to: &str, children: Html) -> Response {
     if hx_request {
         children.into_response()
     } else {

@@ -1,7 +1,7 @@
 use crate::views::icons::no_symbol_solid;
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn image_with_fallback(class: &str, aspect_class: &str, src: Option<&str>) -> Markup {
+pub fn image_with_fallback(class: &str, aspect_class: &str, src: Option<&str>) -> Html {
     let class = format!("{class} {aspect_class}");
 
     match src {

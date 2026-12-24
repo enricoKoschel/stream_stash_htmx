@@ -1,10 +1,10 @@
-use maud::{Markup, html};
+use maud::{Html, html};
 
 pub fn search_results_count_bar(
     shown_results: i32,
     total_results: i32,
-    oob_children: Option<Markup>,
-) -> Markup {
+    oob_children: Option<Html>,
+) -> Html {
     match oob_children {
         Some(oob_children) => html! {
             p id="search-results-count" class="text-lg" hx-swap-oob="true" {
