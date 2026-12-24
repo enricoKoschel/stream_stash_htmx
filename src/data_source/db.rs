@@ -239,7 +239,7 @@ pub async fn create_or_replace_media_for_user(
         Media,
         r#"
 INSERT OR REPLACE INTO media (type, id, user_id, state, date_added)
-VALUES (?, ?, ?, ?, current_date)
+VALUES (?, ?, ?, ?, current_timestamp)
 RETURNING id, type as "type: MediaType", state as "state: MediaState""#,
         media_type,
         media_id,
