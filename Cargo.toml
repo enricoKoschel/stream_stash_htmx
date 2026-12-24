@@ -34,6 +34,7 @@ tower-sessions-sqlx-store = { version = "0.16.0", features = ["sqlite"] }
 time = { version = "0.3.45", features = ["formatting", "macros", "parsing"] }
 rand = "0.10.3"
 rust-embed = { version = "8.13.0", features = ["mime-guess"] }
+axum-server = { version = "0.9.2", features = ["tls-rustls"] }
 
 [build-dependencies]
 time = { version = "0.3.45", features = ["formatting"] }
