@@ -31,15 +31,7 @@ jobs:
         run: cargo fmt --all --check
 
   clippy:
-    name: Clippy (${{ matrix.profile }})
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        include:
-          - profile: debug
-            args: ""
-          - profile: release
-            args: --release
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -63,7 +55,12 @@ jobs:
             sqlite3 stream_stash.db < "$migration"
           done
 
-      - name: Run clippy
-        run: cargo clippy ${{ matrix.args }} --locked --all-targets --all-features -- -D warnings
+      - name: Run clippy (debug)
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
+        env:
+          DATABASE_URL: sqlite:stream_stash.db
+
+      - name: Run clippy (release)
+        run: cargo clippy --locked --all-targets --all-features --release -- -D warnings
         env:
           DATABASE_URL: sqlite:stream_stash.db
