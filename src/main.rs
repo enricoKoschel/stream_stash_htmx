@@ -122,8 +122,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .journal_mode(SqliteJournalMode::Wal);
     let db_pool = SqlitePool::connect_with(connect_options).await?;
 
-    sqlx::migrate!("./migrations").run(&db_pool).await?;
-    tracing::info!("Database migrations applied");
+    #[cfg(not(debug_assertions))]
+    {
+        sqlx::migrate!("./migrations").run(&db_pool).await?;
+        tracing::info!("Database migrations applied");
+    }
 
     let tmdb_cache = if let Some(cache_url) = cache_url {
         match TmdbCache::connect(&cache_url).await {
