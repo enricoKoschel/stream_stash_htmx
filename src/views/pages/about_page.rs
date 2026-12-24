@@ -1,7 +1,7 @@
 use crate::views::layouts::logged_out_layout;
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn about_page() -> Markup {
+pub fn about_page() -> Html {
     logged_out_layout(html! {
         div class="flex flex-col gap-2 items-center" {
             h1 class="text-6xl font-medium" { "About"; }

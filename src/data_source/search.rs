@@ -1,6 +1,6 @@
 use crate::data_source::tmdb::{ITEMS_PER_PAGE, TmdbService};
 use crate::data_source::{MediaType, TmdbMedia};
-use maud::Markup;
+use maud::Html;
 use serde::Deserialize;
 
 pub fn build_search_url(query: &str, media_type: MediaType, page: Option<i32>) -> String {
@@ -36,7 +36,7 @@ pub async fn fetch_search_results(
 }
 
 pub struct SearchResultCards {
-    pub cards: Vec<Markup>,
+    pub cards: Vec<Html>,
     pub shown_results: i32,
     pub total_results: i32,
 }
@@ -84,7 +84,7 @@ fn map_to_media_cards(
     items: &[TmdbMedia],
     is_last_page: bool,
     next_page_url: &str,
-) -> Vec<Markup> {
+) -> Vec<Html> {
     let mut cards = Vec::with_capacity(items.len());
     let mut it = items.iter().peekable();
 

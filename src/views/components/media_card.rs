@@ -1,5 +1,5 @@
 use crate::views::components::image_with_fallback;
-use maud::{Markup, html};
+use maud::{Html, html};
 
 pub fn media_card(
     title: &str,
@@ -7,7 +7,7 @@ pub fn media_card(
     poster_url: Option<&str>,
     media_page_url: &str,
     next_page_url: Option<&str>,
-) -> Markup {
+) -> Html {
     let children = html! {
         a
             class="relative block group not-pointer-fine:hidden"

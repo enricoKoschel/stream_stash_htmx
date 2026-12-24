@@ -1,9 +1,9 @@
 use crate::data_source::search::SearchQuery;
 use crate::data_source::{MEDIA_TYPES, MediaType};
 use crate::views::icons::{bars_3_solid, home_solid, magnifying_glass_solid, x_mark_solid};
-use maud::{Markup, html};
+use maud::{Html, html};
 
-fn dropdown(button_class: &str, button_size: &str) -> Markup {
+fn dropdown(button_class: &str, button_size: &str) -> Html {
     html! {
         details class="dropdown dropdown-end" {
             summary class={"btn btn-square btn-ghost " (button_class)} {
@@ -29,7 +29,7 @@ fn dropdown(button_class: &str, button_size: &str) -> Markup {
 pub fn main_navbar(
     search_query: Option<&SearchQuery>,
     selected_media_type: Option<MediaType>,
-) -> Markup {
+) -> Html {
     // Necessary to avoid double shadow when search result count bar is present
     let shadow_class = if search_query.is_none() {
         "shadow-md"

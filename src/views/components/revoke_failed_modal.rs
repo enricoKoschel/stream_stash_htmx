@@ -1,6 +1,6 @@
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn revoke_failed_modal() -> Markup {
+pub fn revoke_failed_modal() -> Html {
     html! {
         dialog id="revoke-failed-modal" class="modal" {
             div class="modal-box flex flex-col gap-4" {

@@ -1,8 +1,8 @@
 use crate::views::components::logged_out_navbar;
 use crate::views::components::main_footer;
-use maud::{Markup, html};
+use maud::{Html, html};
 
-pub fn logged_out_layout(children: Markup) -> Markup {
+pub fn logged_out_layout(children: Html) -> Html {
     html! {
         (logged_out_navbar());
         // Padding for the navbar and footer

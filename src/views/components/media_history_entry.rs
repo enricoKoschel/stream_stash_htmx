@@ -5,13 +5,13 @@ use crate::{
     },
     views::icons::{calendar_solid, trash_solid},
 };
-use maud::{Markup, PreEscaped, html};
+use maud::{Html, html};
 
 pub fn media_history_entry(
     entry: &MediaHistoryEntry,
     history_url: &str,
     media_type: MediaType,
-) -> Markup {
+) -> Html {
     let entry_url = format!("{}/{}", history_url, entry.id);
     let start_date = entry
         .start_date
@@ -154,7 +154,7 @@ pub fn media_history_entry(
             }
 
             script {
-                (PreEscaped(format!(
+                (Html::from_already_escaped(format!(
                     r#"
                         (function () {{
                             const startInput = document.getElementById('start-date-{0}');

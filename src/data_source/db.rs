@@ -199,7 +199,7 @@ ORDER BY (
     WHERE user_id = media.user_id AND media_id = media.id AND media_type = media.type
     ORDER BY start_date DESC
     LIMIT 1
-) DESC, ID DESC"#,
+) DESC, date_added DESC, id DESC"#,
         user_id,
         media_type,
     )
@@ -238,9 +238,9 @@ pub async fn create_or_replace_media_for_user(
     query_as!(
         Media,
         r#"
-INSERT OR REPLACE INTO media (type, id, user_id, state)
-VALUES (?, ?, ?, ?)
-RETURNING id, type as "type: MediaType", state as "state: MediaState""#,
+INSERT OR REPLACE INTO media (type, id, user_id, state, date_added)
+VALUES (?, ?, ?, ?, current_timestamp)
+RETURNING id as "id!", type as "type: MediaType", state as "state: MediaState""#,
         media_type,
         media_id,
         user_id,
@@ -333,7 +333,7 @@ pub async fn get_media_history_entries_by_user_and_media(
 SELECT id, rating, title, comment, start_date, end_date
 FROM media_history_entries
 WHERE user_id = ? AND media_id = ? AND media_type = ?
-ORDER BY start_date DESC, ID DESC"#,
+ORDER BY start_date DESC, id DESC"#,
         user_id,
         media_id,
         media_type,
@@ -367,7 +367,7 @@ pub async fn create_media_history_entry_for_user_and_media(
 INSERT INTO media_history_entries (user_id, media_id, media_type, rating, title,
             comment, start_date, end_date)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-RETURNING id, rating, title, comment, start_date, end_date"#,
+RETURNING id as "id!", rating, title, comment, start_date, end_date"#,
         user_id,
         media_id,
         media_type,
